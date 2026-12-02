@@ -1,0 +1,171 @@
+<!--<mvc:View controllerName="ZMONITOR.ZMONITOR_ARCHIVOS.controller.View1" xmlns:mvc="sap.ui.core.mvc" displayBlock="true" xmlns="sap.m">-->
+<!--	<Shell id="shell">-->
+<!--		<App id="app">-->
+<!--			<pages>-->
+<!--				<Page id="page" title="{i18n>title}">-->
+<!--					<content></content>-->
+<!--				</Page>-->
+<!--			</pages>-->
+<!--		</App>-->
+<!--	</Shell>-->
+<!--</mvc:View>-->
+
+<mvc:View controllerName="ZMONITOR.ZMONITOR_ARCHIVOS.controller.View1"
+		xmlns:mvc="sap.ui.core.mvc"
+		xmlns="sap.m"
+		xmlns:core="sap.ui.core"
+		xmlns:layout="sap.ui.layout"
+		displayBlock="true">
+	<Shell id="shell" appWidthLimited="false">
+		<Page id="pageMain" title="Gestor de Contratos y Facturas" enableScrolling="true" showHeader="true">
+			<headerContent>
+				<Button id="btnActualizar" text="Actualizar" icon="sap-icon://refresh" type="Emphasized" press=".onActualizar"/>
+			</headerContent>
+
+			<content>
+				<!-- Mensaje de error de carga (antes se mostraba en el detalle vacío) -->
+				<MessageStrip id="msgError" text="{view>/mensajeError}" type="Error" showIcon="true"
+					visible="{= !!${view>/mensajeError} }" class="sapUiSmallMargin"/>
+
+				<!-- Filtro inteligente -->
+				<Panel id="panelFiltros" class="sapUiSmallMarginBeginEnd sapUiSmallMarginTop" >
+					<layout:Grid defaultSpan="XL3 L3 M6 S12" hSpacing="1" vSpacing="0">
+						<VBox>
+							<Label text="Id Contrato" labelFor="fltContrato"/>
+							<Input id="fltContrato" placeholder="Id de contrato" submit=".onBuscar"/>
+						</VBox>
+						
+						<VBox>
+							<Label text="Usuario" labelFor="fltUsuario"/>
+							<Input id="fltUsuario" placeholder="Usuario" submit=".onBuscar"/>
+						</VBox>
+						<VBox>
+							<Label text="Sociedad" labelFor="fltSociedad"/>
+							<Input id="fltSociedad" placeholder="Sociedad" submit=".onBuscar"/>
+						</VBox>
+						<VBox>
+							<Label text="Folio Folicitud" labelFor="fltFolio"/>
+							<Input id="fltFolio" placeholder="Folio Folicitud" submit=".onBuscar"   />
+						</VBox>
+						
+						<VBox>
+							<Label text="Rango de Fecha" labelFor="fltFecha"/>
+							<DateRangeSelection id="fltFecha" displayFormat="dd/MM/yyyy"/>
+						</VBox>
+						<VBox>
+					<layoutData>
+					<layout:GridData span="XL6 L6 M12 S12"/>
+					</layoutData>
+							<Label text="Unidad de Negocio" labelFor="fltUnidadNegocio"/>
+							<SegmentedButton id="fltUnidadNegocio" selectedKey="ALL" width="auto" selectionChange=".onBuscar">
+								<items>
+									<SegmentedButtonItem key="ALL" text="Todas" />
+									<SegmentedButtonItem key="CKD" text="CKD"/>
+									<SegmentedButtonItem key="IKD" text="IKD"/>
+									<SegmentedButtonItem key="REFACCIONES" text="REFACCIONES" width="120px"/>
+									<SegmentedButtonItem key="BATTERIES" text="BATERIAS" width="100px"/>
+								</items>
+							</SegmentedButton>
+						</VBox>	
+					</layout:Grid>
+					<OverflowToolbar design="Transparent">
+						<ToolbarSpacer/>
+						<Button text="Limpiar" press=".onLimpiarFiltros"/>
+						<Button text="Ir" type="Emphasized" press=".onBuscar"/>
+					</OverflowToolbar>
+				</Panel>
+
+				<!-- Resumen -->
+				<OverflowToolbar id="tbResumen" design="Transparent" class="sapUiSmallMarginBeginEnd">
+					<Title text="Resumen de Contratos" level="H3"/>
+					<ToolbarSpacer/>
+					<VBox alignItems="End" class="sapUiSmallMarginEnd">
+						<Label text="Total Contratos"/>
+						<ObjectNumber number="{view>/totalContratos}" emphasized="true" class="sapMObjectNumberLarge"/>
+					</VBox>
+					<VBox alignItems="End" class="sapUiSmallMarginEnd">
+						<Label text="Facturas del contrato"/>
+						<ObjectNumber number="{view>/totalFacturas}" emphasized="true" state="Success"/>
+					</VBox>
+				</OverflowToolbar>
+
+				<!-- Lista de contratos -->
+				<Table id="authPagosList"
+					class="sapUiSmallMarginBeginEnd"
+					mode="SingleSelectMaster"
+					growing="true"
+					growingThreshold="20"
+					sticky="ColumnHeaders"
+					noDataText="No hay contratos"
+					selectionChange=".onContratoSelect"
+					updateFinished=".onContratosUpdateFinished"
+					items="{path: 'sol_auth>/ContratoSet'}">
+					<columns>
+						<Column><Text text="Id Contrato"/></Column>
+						<Column minScreenWidth="Tablet" demandPopin="true"><Text text="Nombre Documento"/></Column>
+						<Column minScreenWidth="Tablet" demandPopin="true"><Text text="Tipo Archivo"/></Column>
+						<Column minScreenWidth="Tablet" demandPopin="true"><Text text="Fecha"/></Column>
+						<Column minScreenWidth="Tablet" demandPopin="true"><Text text="Monto"/></Column>
+						<Column minScreenWidth="Tablet" demandPopin="true"><Text text="Usuario"/></Column>
+						<Column hAlign="Center" width="10rem"><Text text="Acciones"/></Column>
+					</columns>
+					<items>
+						<ColumnListItem type="Active">
+							<cells>
+								<ObjectIdentifier title="{sol_auth>IdContrato}"/>
+								<Text text="{sol_auth>Nombre_docto}"/>
+								<Text text="{sol_auth>TipoArchivo}"/>
+								<Text text="{path: 'sol_auth>Fecha', formatter: '.formatFecha'}"/>
+								<ObjectNumber number="{path: 'sol_auth>Monto', formatter: '.formatMonto'}"/>
+								<Text text="{sol_auth>Usuario}"/>
+								<HBox>
+								<Button icon="sap-icon://upload" type="Transparent" tooltip="Actualizar documento" press=".onActualizarContrato"/>
+								<Button icon="sap-icon://delete" type="Reject" tooltip="Borrar" press=".onBorrarContrato"/>
+								<Button icon="sap-icon://show" type="Transparent" tooltip="Abrir contrato" press=".onDescarga"/>
+								</HBox>
+							</cells>
+						</ColumnListItem>
+					</items>
+				</Table>
+
+				<!-- Facturas relacionadas al contrato seleccionado -->
+				<Panel id="panelFacturas" visible="false" class="sapUiSmallMargin" expandable="false">
+					<headerToolbar>
+						<OverflowToolbar>
+							<Title id="titFacturas" text="{view>/tituloFacturas}" level="H3"/>
+							<ToolbarSpacer/>
+							<Button icon="sap-icon://decline" type="Transparent" tooltip="Cerrar" press=".onCerrarFacturas"/>
+						</OverflowToolbar>
+					</headerToolbar>
+					<Table id="tblFacturas"
+						noDataText="No hay facturas relacionadas a este contrato"
+						updateFinished=".onFacturasUpdateFinished"
+						items="{view>/facturas}">
+						<columns>
+							<Column><Text text="Folio"/></Column>
+							<Column minScreenWidth="Tablet" demandPopin="true"><Text text="Id Factura"/></Column>
+							<Column minScreenWidth="Tablet" demandPopin="true"><Text text="Tipo Archivo"/></Column>
+							<Column minScreenWidth="Tablet" demandPopin="true"><Text text="Usuario"/></Column>
+							<Column hAlign="Center" width="10rem"><Text text="Acciones"/></Column>
+						</columns>
+						<items>
+							<ColumnListItem type="Inactive">
+								<cells>
+									<ObjectIdentifier title="{view>Folio}"/>
+									<Text text="{view>IdFactura}"/>
+									<Text text="{view>TipoArchivo}"/>
+									<Text text="{view>Usuario}"/>
+									<HBox justifyContent="Center">
+										<Button icon="sap-icon://upload" type="Transparent" tooltip="Actualizar documento" press=".onActualizarFactura"/>
+										<Button icon="sap-icon://delete" type="Reject" tooltip="Borrar" press=".onBorrarFactura"/>
+										<Button icon="sap-icon://show" type="Transparent" tooltip="Visualizar" press=".onDescarga_factura"/>
+									</HBox>
+								</cells>
+							</ColumnListItem>
+						</items>
+					</Table>
+				</Panel>
+			</content>
+		</Page>
+	</Shell>
+</mvc:View>
